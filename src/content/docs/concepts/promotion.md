@@ -23,10 +23,30 @@ If durable HEAD moved and overlaps touched files, GitTrix raises `BaselineConfli
 ```mermaid
 flowchart TD
   P["Promote session changes\ngittrix promote <session-id>"]
-  P --> A["Auto\nGittrix picks the best path"]
-  P --> C["Commit\nWrite one clean commit directly"]
-  P --> B["Branch\nSend changes to a branch"]
-  P --> PR["Pull Request\nOpen a PR (adapter must support PRs)"]
-  P --> PT["Patch\nExport as a patch file"]
-  P --> BR["Optional: --branch=<name>\nUse with Branch or Pull Request"]
+
+  subgraph Strategies[Promotion strategies]
+    A["Auto\nGitTrix picks the path"]
+    C["Commit\nWrite one clean commit"]
+    B["Branch\nSend changes to a branch"]
+    PR["Pull Request\nOpen a PR"]
+    PT["Patch\nExport a patch file"]
+  end
+
+  BR["Optional flag\n--branch=<name>"]
+
+  P --> A
+  P --> C
+  P --> B
+  P --> PR
+  P --> PT
+  B -. optional .-> BR
+  PR -. optional .-> BR
+
+  classDef command fill:#eef4ff,stroke:#2855a6,color:#10284f,stroke-width:1px
+  classDef strategy fill:#f7f7f8,stroke:#374151,color:#111827,stroke-width:1px
+  classDef option fill:#fff7ed,stroke:#9a3412,color:#7c2d12,stroke-width:1px
+
+  class P command
+  class A,C,B,PR,PT strategy
+  class BR option
 ```

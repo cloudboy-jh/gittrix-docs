@@ -20,26 +20,34 @@ Agents work in ephemeral session repos, and accepted changes only move to durabl
 
 ```mermaid
 flowchart TD
-  A["Gittrix"]
+  GT["GitTrix"]
 
   subgraph Durable[Durable providers]
-    DL["Local\n✅ Available"]
-    DCF["Cloudflare Artifacts\n🛠️ In progress"]
-    DR["Git Remote\n🛠️ Planned"]
-    DGH["GitHub\n🛠️ Planned"]
-    DGL["GitLab\n🛠️ Planned"]
-    DCS["Code Storage\n🛠️ Planned"]
+    DL["Local\nAvailable"]
+    DCF["Cloudflare Artifacts\nIn progress"]
+    DR["Git Remote\nPlanned"]
+    DGH["GitHub\nPlanned"]
+    DGL["GitLab\nPlanned"]
+    DCS["Code Storage\nPlanned"]
   end
 
   subgraph Ephemeral[Ephemeral providers]
-    EL["Local\n✅ Available"]
-    ECF["Cloudflare Artifacts\n✅ Available"]
-    EGF["GitFork\n🛠️ Planned"]
-    ECS["Code Storage\n🛠️ Planned"]
+    EL["Local\nAvailable"]
+    ECF["Cloudflare Artifacts\nAvailable"]
+    EGF["GitFork\nPlanned"]
+    ECS["Code Storage\nPlanned"]
   end
 
-  A --> Durable
-  A --> Ephemeral
+  GT --> Durable
+  GT --> Ephemeral
+
+  classDef available fill:#e8f7ee,stroke:#1f7a47,color:#0f3d25,stroke-width:1px
+  classDef progress fill:#fff5e6,stroke:#a35a00,color:#5a3100,stroke-width:1px
+  classDef planned fill:#f3f4f6,stroke:#4b5563,color:#1f2937,stroke-width:1px
+
+  class DL,EL,ECF available
+  class DCF progress
+  class DR,DGH,DGL,DCS,EGF,ECS planned
 ```
 
 ## Mental model

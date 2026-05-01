@@ -12,7 +12,8 @@ export default defineConfig({
     starlight({
       title: 'GitTrix',
       logo: {
-        src: './gittrix-docs-logo.png',
+        light: './gittrix-docs-logo.png',
+        dark: './gittrix-docs-logo-black.png',
         alt: 'GitTrix',
         replacesTitle: true,
       },
