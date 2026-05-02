@@ -1,0 +1,5 @@
+name = "gittrix-docs"
+pages_build_output_dir = "dist"
+
+[vars]
+REPO = "https://github.com/cloudboy-jh/gittrix-docs"

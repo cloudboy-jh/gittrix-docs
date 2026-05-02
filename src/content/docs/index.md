@@ -1,6 +1,9 @@
 ---
 title: GitTrix
 description: Ephemeral storage routing for agent workflows with human-controlled promotion.
+head:
+  - tag: title
+    content: GitTrix
 ---
 
 GitTrix is a storage router for AI coding workflows.
