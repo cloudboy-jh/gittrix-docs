@@ -1,44 +1,64 @@
 ---
 title: Getting started
-description: Install GitTrix, create your first session, and run your first promotion.
+description: Install Gittrix, create your first session, and run your first promotion.
 ---
 
 ## Install
 
 ```bash
-bun install
+bun add @gittrix/core @gittrix/adapter-local
 ```
 
-## Start first session
+For the CLI:
+
+```bash
+bun add -g gittrix
+```
+
+## Start a local session
 
 ```ts
 import { GitTrix } from '@gittrix/core'
 import { LocalDurableAdapter, LocalEphemeralAdapter } from '@gittrix/adapter-local'
 
 const gittrix = new GitTrix({
-  durable: new LocalDurableAdapter({ path: '/path/to/repo' }),
-  ephemeral: new LocalEphemeralAdapter({ baseDir: '/tmp/gittrix' }),
+  durable: new LocalDurableAdapter({ path: '/path/to/repo', branch: 'main' }),
+  ephemeral: new LocalEphemeralAdapter({ sessionsRootDir: '/tmp/gittrix-sessions' }),
 })
 
-const session = await gittrix.startSession({ task: 'first task', durableBranch: 'main' })
+await gittrix.init()
+
+const session = await gittrix.startSession({
+  task: 'first task',
+  durablePath: '/path/to/repo',
+  durableBranch: 'main',
+})
 ```
 
-## Do first agent commit
+## Write through the agent API
 
 ```ts
 const agent = session.forAgent()
-await agent.write('README.md', new TextEncoder().encode('hello from session\n'))
-await agent.commit('docs: test session write')
+await agent.write('README.md', new TextEncoder().encode('# Updated\n'))
+await agent.commit('agent draft')
 ```
 
-## Do first promote
+`agent` has no `promote` method. Promotion stays on the user-facing session.
+
+## Review and promote
 
 ```ts
+const diff = await session.diff()
+console.log(diff)
+
 const result = await session.promote({
-  selector: { all: true },
-  strategy: 'auto',
+  selector: { mode: 'all' },
   message: 'Apply first session changes',
 })
+
+console.log(result.sha)
+
+await gittrix.close()
 ```
 
 Promotion is human-controlled and is the only route to durable history.

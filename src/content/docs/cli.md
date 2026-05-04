@@ -5,19 +5,23 @@ description: Gittrix CLI commands for session lifecycle, promotion, and configur
 
 ```bash
 # Sessions
-gittrix session start --task "<description>" [--ephemeral=<adapter>] [--ttl=<duration>]
-gittrix session list [--status=active|expired|all]
+gittrix session start "<task>" <durable-path> [branch]
+gittrix s start "<task>" <durable-path> [branch]
+gittrix session start --task "<task>" --durable <durable-path> [--branch main]
+gittrix session list [active|promoted|discarded|expired|all]
+gittrix session ls [active|promoted|discarded|expired|all]
 gittrix session diff <session-id>
 gittrix session log <session-id>
 gittrix session evict <session-id>
 
 # Promotion
-gittrix promote <session-id> [--strategy=auto|commit|branch|pr|patch] [--branch=<name>]
+gittrix promote <session-id> [--files=a,b] [--message "msg"] [--strategy=auto]
+gittrix p <session-id> [--files=a,b] [-m "msg"] [-s auto]
 
-# Configuration
-gittrix config set <key> <value>
-gittrix config get <key>
-gittrix config list
+# Output
+gittrix --json session list all
 ```
 
-CLI metadata lives under `~/.gittrix/`.
+Short flags: `-j`/`--json`, `-t`/`--task`, `-d`/`--durable`, `-b`/`--branch`, `-m`/`--message`, `-f`/`--files`, `-s`/`--strategy`.
+
+The current CLI uses a local durable adapter rooted at the current working directory and local ephemeral sessions under `~/.gittrix/sessions`.

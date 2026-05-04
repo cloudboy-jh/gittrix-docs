@@ -3,13 +3,15 @@ title: Eviction
 description: Sessions are temporary and evicted by TTL or explicit policy.
 ---
 
-Default policy: `ttl_idle: 4h + until_promote: true`.
+Default policy: `ttlIdleMs: 4h`, `ttlAbsoluteMs: null`, `untilPromote: true`, `manual: false`.
 
 Per-session options:
 
-- `ttl_absolute`
-- `ttl_idle`
-- `until_promote`
+- `ttlAbsoluteMs`
+- `ttlIdleMs`
+- `untilPromote`
 - `manual`
 
-Adapters with native TTL can self-expire. Others are evicted by GitTrix's eviction daemon.
+`gittrix.init()` starts an eviction sweep. The default sweep interval is 5 minutes. `gittrix.close()` stops the sweep timer.
+
+Adapters with native TTL can declare `ttl: true`; others are destroyed by GitTrix during eviction.

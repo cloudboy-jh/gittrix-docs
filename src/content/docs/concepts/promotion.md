@@ -6,7 +6,7 @@ description: Promotion is the only path from ephemeral work to durable storage.
 Promotion guarantees:
 
 - Human-only operation.
-- Selective (hunks/files/all).
+- Selective (`all` or explicit file list).
 - Synthetic commits from accepted changes.
 - Baseline conflict checks before apply.
 
@@ -14,22 +14,20 @@ If durable HEAD moved and overlaps touched files, GitTrix raises `BaselineConfli
 
 ## Promotion strategies
 
-- `commit`
-- `branch`
-- `pr`
-- `patch`
-- `auto` (heuristic + preference resolution)
+The API accepts `auto`, `commit`, `branch`, `pr`, and `patch` as strategy values for compatibility with the promotion model. The current core applies promoted content through the configured durable adapter's `applyCommit()` method.
+
+GitHub PRs are available through `GitHubDurableAdapter.openPullRequest()` after creating or updating a branch with `applyCommit()`.
 
 ```mermaid
 flowchart TD
   P["Promote session changes\ngittrix promote <session-id>"]
 
   subgraph Strategies[Promotion strategies]
-    A["Auto\nGitTrix picks the path"]
-    C["Commit\nWrite one clean commit"]
-    B["Branch\nSend changes to a branch"]
-    PR["Pull Request\nOpen a PR"]
-    PT["Patch\nExport a patch file"]
+    A["Auto\nStored on metadata"]
+    C["Commit\napplyCommit()"]
+    B["Branch\napplyCommit({ branch })"]
+    PR["Pull Request\nGitHub helper"]
+    PT["Patch\nStrategy value only"]
   end
 
   BR["Optional flag\n--branch=<name>"]

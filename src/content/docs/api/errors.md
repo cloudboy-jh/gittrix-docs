@@ -22,4 +22,5 @@ class PromoteFailedError extends GittrixError {         // PROMOTE_FAILED
 }
 class WriteRejectedError extends GittrixError           // WRITE_REJECTED
 class EvictionRaceError extends GittrixError            // EVICTION_RACE
+class MetadataVersionError extends GittrixError         // METADATA_VERSION_UNSUPPORTED
 ```

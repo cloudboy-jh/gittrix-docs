@@ -14,7 +14,20 @@ description: Local durable and ephemeral adapters for filesystem-backed workflow
 import { LocalDurableAdapter, LocalEphemeralAdapter } from '@gittrix/adapter-local'
 
 const durable = new LocalDurableAdapter({ path: '/Users/you/code/repo' })
-const ephemeral = new LocalEphemeralAdapter({ baseDir: '/tmp/gittrix-sessions' })
+const ephemeral = new LocalEphemeralAdapter({ sessionsRootDir: '/tmp/gittrix-sessions' })
 ```
 
-If your install is still on v0.1 naming, you'll likely see `LocalFsAdapter` for durable-like local git behavior. Plan migration to the split interfaces in v0.2.
+## Options
+
+```ts
+interface LocalDurableAdapterOptions {
+  path: string
+  branch?: string
+}
+
+interface LocalEphemeralAdapterOptions {
+  sessionsRootDir: string
+}
+```
+
+`LocalFsAdapter` is removed as the primary API and throws at construction. Use `LocalDurableAdapter` plus `LocalEphemeralAdapter`.

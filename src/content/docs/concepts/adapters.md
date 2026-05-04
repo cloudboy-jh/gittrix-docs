@@ -11,7 +11,6 @@ interface AdapterCapabilities {
   push: boolean
   fetch: boolean
   history: boolean
-  pr: boolean
   ttl: boolean
   maxBlobSize?: number
   latencyClass: 'local' | 'edge' | 'regional'
@@ -23,5 +22,6 @@ Rules:
 - Durable adapters must be `git: true`.
 - Ephemeral adapters may be git or non-git.
 - Router validates adapter pairing at construction.
+- Forge-specific helpers, like GitHub PR creation, live as adapter methods outside the shared `AdapterCapabilities` contract.
 
 Provider matrix details live in the [Adapters Overview](/adapters/overview/).

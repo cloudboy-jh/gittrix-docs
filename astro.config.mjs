@@ -53,6 +53,7 @@ export default defineConfig({
           items: [
             { label: 'Overview', link: '/adapters/overview/' },
             { label: 'Local', link: '/adapters/local/' },
+            { label: 'GitHub', link: '/adapters/github/' },
             { label: 'Cloudflare Artifacts', link: '/adapters/cloudflare-artifacts/' },
           ],
         },
