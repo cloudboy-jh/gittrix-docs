@@ -25,6 +25,8 @@ interface UserSession extends AgentSession {
 
 `AgentSession` has no `promote` method by design.
 
+> **Promotion safety:** Promotion is type-level enforced. `forAgent()` returns a narrowed handle with no `promote` method — the agent literally cannot promote to durable storage. Compile-time safety, not a system prompt.
+
 ## Promotion selectors
 
 ```ts
