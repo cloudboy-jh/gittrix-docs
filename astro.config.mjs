@@ -27,43 +27,35 @@ export default defineConfig({
       ],
       sidebar: [
         { label: 'Introduction', link: '/' },
-        { label: 'Why GitTrix', link: '/why/' },
-        { label: 'Getting Started', link: '/guides/getting-started/' },
+        { label: 'Quickstart', link: '/quickstart/' },
         {
           label: 'Concepts',
           items: [
             { label: 'Sessions', link: '/concepts/sessions/' },
-            { label: 'Adapters', link: '/concepts/adapters/' },
-            { label: 'Overlay reads', link: '/concepts/overlay-reads/' },
             { label: 'Promotion', link: '/concepts/promotion/' },
-            { label: 'Eviction', link: '/concepts/eviction/' },
-          ],
-        },
-        {
-          label: 'API Reference',
-          items: [
-            { label: 'GitTrix', link: '/api/gittrix/' },
-            { label: 'Sessions', link: '/api/sessions/' },
-            { label: 'Errors', link: '/api/errors/' },
-            { label: 'Events', link: '/api/events/' },
+            { label: 'Adapters', link: '/concepts/adapters/' },
           ],
         },
         {
           label: 'Adapters',
           items: [
             { label: 'Overview', link: '/adapters/overview/' },
-            { label: 'Roadmap', link: '/adapters/roadmap/' },
             { label: 'Local', link: '/adapters/local/' },
             { label: 'GitHub', link: '/adapters/github/' },
             { label: 'Cloudflare Artifacts', link: '/adapters/cloudflare-artifacts/' },
+            { label: 'Code Storage', link: '/adapters/codestorage/' },
           ],
         },
         { label: 'CLI', link: '/cli/' },
+        { label: 'Core API Reference', link: '/reference/core-api/' },
+        { label: 'Development', link: '/development/' },
         {
-          label: 'Guides',
+          label: 'Legacy reference',
           items: [
-            { label: 'glib-code integration', link: '/guides/glib-integration/' },
-            { label: 'Building an adapter', link: '/guides/building-an-adapter/' },
+            { label: 'GitTrix API', link: '/api/gittrix/' },
+            { label: 'Sessions API', link: '/api/sessions/' },
+            { label: 'Events', link: '/api/events/' },
+            { label: 'Errors', link: '/api/errors/' },
           ],
         },
       ],

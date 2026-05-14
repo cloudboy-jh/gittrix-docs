@@ -3,6 +3,8 @@ title: Getting started
 description: Install Gittrix, create your first session, and run your first promotion.
 ---
 
+This page is kept for old links. Use [Quickstart](/quickstart/) for the current version.
+
 ## Install
 
 ```bash
@@ -62,3 +64,5 @@ await gittrix.close()
 ```
 
 Promotion is human-controlled and is the only route to durable history.
+
+Current core `agent.commit()` returns a synthetic ephemeral ID. It is not a durable git commit SHA.

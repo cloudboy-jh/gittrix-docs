@@ -3,6 +3,8 @@ title: Sessions API
 description: AgentSession and UserSession are intentionally separated for safety.
 ---
 
+## Interfaces
+
 ```ts
 interface AgentSession {
   read(path: string): Promise<Uint8Array>
@@ -23,11 +25,15 @@ interface UserSession extends AgentSession {
 }
 ```
 
-`AgentSession` has no `promote` method by design.
+`AgentSession` has no `promote()` method by design.
 
-> **Promotion safety:** Promotion is type-level enforced. `forAgent()` returns a narrowed handle with no `promote` method — the agent literally cannot promote to durable storage. Compile-time safety, not a system prompt.
+```ts
+const agent = session.forAgent()
+```
 
-## Promotion selectors
+Promotion is type-level enforced. `forAgent()` returns a narrowed handle with no `promote()` method.
+
+## Promotion types
 
 ```ts
 type PromoteSelector =
@@ -49,4 +55,12 @@ interface PromoteResult {
 }
 ```
 
-The current core promotes selected files through the durable adapter's `applyCommit()` method. Hunk-level selectors are not part of the shipped API.
+Current core promotes selected files through the durable adapter's `applyCommit()` method. Hunk-level selectors are not implemented.
+
+The strategy type includes `auto`, `commit`, `branch`, `pr`, and `patch`, but current core does not implement separate branch, PR, or patch behavior from `session.promote()`.
+
+## Current behavior notes
+
+- `session.log()` currently returns `[]`.
+- `session.commit()` currently returns a synthetic `ephemeral-${Date.now()}` ID.
+- Git-backed ephemeral workspaces can still be used as normal local git directories by external tools.

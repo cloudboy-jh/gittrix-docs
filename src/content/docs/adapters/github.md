@@ -3,28 +3,18 @@ title: GitHub adapter
 description: GitHub durable adapter usage and pull request helper.
 ---
 
-`@gittrix/adapter-github` is a durable adapter. Pair it with a separate ephemeral adapter, usually local.
+Use GitHub when promoted changes should land in a GitHub repository.
 
-```bash
-bun add @gittrix/core @gittrix/adapter-github @gittrix/adapter-local
+Package:
+
+```txt
+@gittrix/adapter-github@0.2.0-alpha.2
 ```
 
+Import:
+
 ```ts
-import { GitTrix } from '@gittrix/core'
 import { GitHubDurableAdapter } from '@gittrix/adapter-github'
-import { LocalEphemeralAdapter } from '@gittrix/adapter-local'
-
-const durable = new GitHubDurableAdapter({
-  owner: 'acme',
-  repo: 'app',
-  branch: 'main',
-  token: process.env.GITHUB_TOKEN,
-})
-
-const gittrix = new GitTrix({
-  durable,
-  ephemeral: new LocalEphemeralAdapter({ sessionsRootDir: '/tmp/gittrix-sessions' }),
-})
 ```
 
 ## Options
@@ -44,12 +34,50 @@ interface GitHubDurableAdapterOptions {
 }
 ```
 
-Token permissions:
+## Capabilities
 
-- Contents: read/write for commits and pushes
-- Pull requests: read/write if you call `openPullRequest()`
+```ts
+{ git: true, push: true, fetch: true, history: true, ttl: false, latencyClass: 'regional' }
+```
 
-## Open a pull request
+## How it works
+
+- Maintains a local mirror under `~/.gittrix/github-mirrors` by default.
+- Clones/fetches the GitHub repo.
+- Reads files and lists trees from local git objects.
+- Applies promoted files as a commit in the mirror.
+- Pushes `HEAD` to `refs/heads/<branch>`.
+- Can open a GitHub PR via `openPullRequest()` as a direct adapter method.
+
+## Usage with local ephemeral workspaces
+
+```ts
+import { GitTrix } from '@gittrix/core'
+import { GitHubDurableAdapter } from '@gittrix/adapter-github'
+import { LocalEphemeralAdapter } from '@gittrix/adapter-local'
+
+const durable = new GitHubDurableAdapter({
+  owner: 'acme',
+  repo: 'app',
+  branch: 'main',
+  token: process.env.GITHUB_TOKEN,
+})
+
+const gittrix = new GitTrix({
+  durable,
+  ephemeral: new LocalEphemeralAdapter({ sessionsRootDir: '/tmp/gittrix-sessions' }),
+})
+```
+
+## Token notes
+
+- Token is optional for public clone/read if the remote allows it.
+- Token is required for authenticated push and PR creation.
+- Required GitHub permissions for full behavior: contents read/write; pull requests read/write for `openPullRequest()`.
+
+## Direct PR API
+
+`UserSession.promote({ strategy: 'pr' })` does not currently open a PR. PR creation exists as a direct adapter method.
 
 ```ts
 const result = await durable.applyCommit({

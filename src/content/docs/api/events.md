@@ -1,15 +1,20 @@
 ---
 title: Events
-description: Read-only event stream for observability across session lifecycle.
+description: Read-only event stream for session lifecycle observability.
 ---
 
+`GitTrix` extends Node's `EventEmitter`.
+
 ```ts
-gittrix.on('session.start', (e) => {})
-gittrix.on('session.write', (e) => {})
-gittrix.on('session.commit', (e) => {})
-gittrix.on('session.promote', (e) => {})
-gittrix.on('session.evict', (e) => {})
-gittrix.on('error', (e) => {})
+gittrix.on('session.start', ({ sessionId }) => {})
+gittrix.on('session.write', ({ sessionId, path, op }) => {})
+gittrix.on('session.commit', ({ sessionId, sha }) => {})
+gittrix.on('session.promote', ({ sessionId, result }) => {})
+gittrix.on('session.evict', ({ sessionId }) => {})
 ```
 
-Events are observability-only and do not mutate behavior.
+Notes:
+
+- There is no middleware chain.
+- Events are observability only.
+- `session.write` uses `op: 'delete'` for deletes; regular writes omit `op`.

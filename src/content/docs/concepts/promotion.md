@@ -3,48 +3,95 @@ title: Promotion
 description: Promotion is the only path from ephemeral work to durable storage.
 ---
 
-Promotion guarantees:
+Promotion creates clean durable commits from selected session changes instead of replaying agent history.
 
-- Human-only operation.
-- Selective (`all` or explicit file list).
-- Synthetic commits from accepted changes.
-- Baseline conflict checks before apply.
+Current core promotion supports:
 
-If durable HEAD moved and overlaps touched files, GitTrix raises `BaselineConflictError`.
+- all touched files
+- selected touched files
+- baseline conflict detection
+- durable commits through `durable.applyCommit()`
 
-## Promotion strategies
+It does not currently support hunk-level promotion.
 
-The API accepts `auto`, `commit`, `branch`, `pr`, and `patch` as strategy values for compatibility with the promotion model. The current core applies promoted content through the configured durable adapter's `applyCommit()` method.
+## Selectors
 
-GitHub PRs are available through `GitHubDurableAdapter.openPullRequest()` after creating or updating a branch with `applyCommit()`.
+```ts
+type PromoteSelector =
+  | { mode: 'all' }
+  | { mode: 'files'; files: string[] }
+```
+
+`selector: { mode: 'all' }` promotes all touched files.
+
+`selector: { mode: 'files', files: [...] }` promotes selected touched files only.
+
+Empty selection fails with `PROMOTE_FAILED` at stage `staging`.
+
+## Promotion flow
 
 ```mermaid
 flowchart TD
-  P["Promote session changes\ngittrix promote <session-id>"]
-
-  subgraph Strategies[Promotion strategies]
-    A["Auto\nStored on metadata"]
-    C["Commit\napplyCommit()"]
-    B["Branch\napplyCommit({ branch })"]
-    PR["Pull Request\nGitHub helper"]
-    PT["Patch\nStrategy value only"]
-  end
-
-  BR["Optional flag\n--branch=<name>"]
-
-  P --> A
-  P --> C
-  P --> B
-  P --> PR
-  P --> PT
-  B -. optional .-> BR
-  PR -. optional .-> BR
-
-  classDef command fill:#eef4ff,stroke:#2855a6,color:#10284f,stroke-width:1px
-  classDef strategy fill:#f7f7f8,stroke:#374151,color:#111827,stroke-width:1px
-  classDef option fill:#fff7ed,stroke:#9a3412,color:#7c2d12,stroke-width:1px
-
-  class P command
-  class A,C,B,PR,PT strategy
-  class BR option
+  Touch["ephemeral.touchedFiles(sessionId)"] --> Select["selector: all or files"]
+  Select --> Empty{"empty selection?"}
+  Empty -->|yes| Fail["PROMOTE_FAILED\nstage: staging"]
+  Empty -->|no| Head["read durable HEAD"]
+  Head --> Drift{"durable HEAD changed\nsince baseline?"}
+  Drift -->|no| Apply["durable.applyCommit(files)"]
+  Drift -->|yes| Overlap{"durable changed files\noverlap selected files?"}
+  Overlap -->|yes| Conflict["BASELINE_CONFLICT"]
+  Overlap -->|no| Apply
+  Apply --> Result["PromoteResult\n{ sha, branch, prUrl? }"]
 ```
+
+## Diff behavior
+
+Current diff behavior:
+
+- Computes diffs from `ephemeral.touchedFiles(sessionId)`.
+- Reads baseline content from durable at `baselineSha`.
+- Reads current content from ephemeral if the file exists.
+- Missing ephemeral file means deletion.
+- Text files use unified patches via the `diff` package.
+- Binary files are reported as `Binary files a/<path> and b/<path> differ`.
+
+## Durable drift
+
+Gittrix reads current durable HEAD before applying. If durable HEAD changed since the session baseline, Gittrix checks changed file paths.
+
+If durable-changed files overlap selected files, Gittrix throws `BASELINE_CONFLICT`.
+
+Non-overlapping durable drift does not block promotion.
+
+```ts
+class BaselineConflictError extends GittrixError {
+  code: 'BASELINE_CONFLICT'
+  conflictingFiles: string[]
+  durableSha: string
+  baselineSha: string
+}
+```
+
+## Apply behavior
+
+Selected files are sent to `durable.applyCommit()` as:
+
+```ts
+Record<string, Uint8Array | null>
+```
+
+`null` means delete the file on durable.
+
+Default commit message is `gittrix: <task>`, or `gittrix: promote session <session-id>` if task is blank.
+
+## Strategy limitations
+
+```ts
+type PromoteStrategy = 'auto' | 'commit' | 'branch' | 'pr' | 'patch'
+```
+
+The type includes `auto`, `commit`, `branch`, `pr`, and `patch`.
+
+Current core implementation passes selected files to the durable adapter's `applyCommit()` on the durable branch. It does not yet implement separate behavior for branch, PR, or patch strategies.
+
+GitHub PR creation exists as `GitHubDurableAdapter.openPullRequest()`, not as automatic `UserSession.promote({ strategy: 'pr' })` behavior.
